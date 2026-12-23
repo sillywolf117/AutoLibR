@@ -39,3 +39,24 @@ base::library(stats) # 跳过自动安装
 - AutoLibR.log 默认关闭。指定可写文件路径即可追加安装日志。
 - AutoLibR.repos 默认沿用会话仓库，未选择 CRAN 镜像时使用 cloud.r-project.org。
 - AutoLibR.bioc 默认开启。若已安装 BiocManager，常规仓库找不到包时会查询 Bioconductor。设为 FALSE 可关闭。
+
+## 软件包收藏夹
+
+```r
+library(AutoLibR)
+fav.set(01, c("ggplot2", "ape", "vegan"))
+fav.library(01)
+fav.add(01, "dplyr")
+fav.remove(01, "ape")
+fav.list()
+fav.path(01)
+# fav.delete(01)
+```
+
+每个收藏夹对应一个本地纯文本文件（每行一个包名，例如 `fav-01.txt`），
+默认保存在 `tools::R_user_dir("AutoLibR", "config")` 返回的目录。
+可通过 `options(AutoLibR.fav.dir = "path/to/favorites")` 更改目录。
+保存收藏夹时创建文件，重启 R 后仍可使用。
+编号必须为正整数，`01` 与 `1` 在 R 中等价，也可以使用 `fav.library("01")`。
+`fav.library()` 沿用原有安装策略与确认设置，支持 `quietly`、`lib.loc`、`logical.return` 等加载参数。
+原有 `library()` 包装函数保持不变。需要 R 4.0.0 或以上版本，请仅使用可信的收藏夹和软件源。
