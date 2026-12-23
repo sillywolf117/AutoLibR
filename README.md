@@ -38,3 +38,28 @@ base::library(stats) # bypass automatic installation
 - AutoLibR.bioc defaults to TRUE. When BiocManager is installed, missing names can also be searched in Bioconductor. Set FALSE to restrict requests to configured repositories.
 
 Batch loading stops on the first error. Earlier changes remain in the session.
+
+## Package favorites
+
+```r
+library(AutoLibR)
+fav.set(01, c("ggplot2", "ape", "vegan"))
+fav.library(01)
+fav.add(01, "dplyr")
+fav.remove(01, "ape")
+fav.list()
+fav.path(01)
+# fav.delete(01)
+```
+
+Each favorite is a local plain-text file (one package per line, e.g.
+`fav-01.txt`) in the directory returned by
+`tools::R_user_dir("AutoLibR", "config")`. Use
+`options(AutoLibR.fav.dir = "path/to/favorites")` to select another directory.
+Files are created when a favorite is saved and persist across R sessions.
+Only positive whole-number IDs are supported; R treats `01` and `1` as the
+same number. Quoted IDs such as `fav.library("01")` work too.
+`fav.library()` uses the existing AutoLibR installation policy and accepts
+ordinary loading options (e.g. `quietly = TRUE`, `lib.loc`, `logical.return`).
+The existing `library()` wrapper is unchanged. R 4.0.0 or newer is required.
+Only load favorites and repositories you trust.
