@@ -57,6 +57,28 @@ fav.path(01)
 默认保存在 `tools::R_user_dir("AutoLibR", "config")` 返回的目录。
 可通过 `options(AutoLibR.fav.dir = "path/to/favorites")` 更改目录。
 保存收藏夹时创建文件，重启 R 后仍可使用。
-编号必须为正整数，`01` 与 `1` 在 R 中等价，也可以使用 `fav.library("01")`。
+收藏夹可以使用名称或正整数编号，`01` 与 `1` 在 R 中等价，也可以使用 `fav.library("01")`。
 `fav.library()` 沿用原有安装策略与确认设置，支持 `quietly`、`lib.loc`、`logical.return` 等加载参数。
 原有 `library()` 包装函数保持不变。需要 R 4.0.0 或以上版本，请仅使用可信的收藏夹和软件源。
+
+## 保存和分享收藏夹
+
+在分析结束时保存当前挂载的包。下例将收藏夹导出到工作目录。
+
+```r
+library(AutoLibR)
+fav.save("生态学", exclude = "devtools")
+fav.export("生态学", "ecology.txt")
+```
+
+在另一台电脑上，先导入并查看包名，再决定是否加载。
+
+```r
+library(AutoLibR)
+fav.import(file.choose())
+fav.list()[["生态学"]]
+options(AutoLibR.confirm = TRUE)
+fav.library("生态学")
+```
+
+`fav.save()` 排除基础包、AutoLibR 自身和仅载入命名空间的依赖。文件保存包名，不锁定版本。名称最长 96 个 UTF-8 字节，纯数字按编号处理。`fav.path()` 可查看编码后的文件路径。上述三个新函数默认拒绝覆盖，可用 `overwrite = TRUE` 明确替换。导入时可用 `id = "新名称"` 另存，导入本身不会安装或加载包。
