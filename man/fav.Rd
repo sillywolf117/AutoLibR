@@ -6,7 +6,7 @@
 \alias{fav.delete}
 \alias{fav.path}
 \alias{fav.library}
-\title{Manage Numbered Package Favorites}
+\title{Manage Named and Numbered Package Favorites}
 \usage{
 fav.set(id, packages)
 fav.list()
@@ -18,7 +18,7 @@ fav.library(id, ..., logical.return = FALSE)
 }
 \arguments{
 \item{id}{Positive whole-number ID or a character string of digits.
-Leading zeroes are ignored.}
+Leading zeroes are ignored. Alternatively supply a nonblank name of up to 96 UTF-8 bytes without path separators or control characters.}
 \item{packages}{Character vector of trusted package names.}
 \item{...}{Other named package-loading arguments (such as \code{quietly} and \code{lib.loc}). Do not supply \code{character.only} or \code{help}.}
 \item{logical.return}{If TRUE, return FALSE for a missing favorite or a failed load reported by the library wrapper.}

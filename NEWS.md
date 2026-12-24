@@ -1,3 +1,9 @@
+# AutoLibR 0.4.0
+
+- Use names, including Chinese names, alongside existing numbered favorites.
+- Capture attached packages with fav.save() and exchange text lists with
+  fav.export() and fav.import(). These functions refuse overwrites by default.
+
 # AutoLibR 0.3.0
 
 - Add persistent numbered package favorites (`fav.set()`, `fav.list()`,

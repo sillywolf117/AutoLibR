@@ -57,9 +57,31 @@ Each favorite is a local plain-text file (one package per line, e.g.
 `tools::R_user_dir("AutoLibR", "config")`. Use
 `options(AutoLibR.fav.dir = "path/to/favorites")` to select another directory.
 Files are created when a favorite is saved and persist across R sessions.
-Only positive whole-number IDs are supported; R treats `01` and `1` as the
+Use a name or a positive whole-number ID; R treats `01` and `1` as the
 same number. Quoted IDs such as `fav.library("01")` work too.
 `fav.library()` uses the existing AutoLibR installation policy and accepts
 ordinary loading options (e.g. `quietly = TRUE`, `lib.loc`, `logical.return`).
 The existing `library()` wrapper is unchanged. R 4.0.0 or newer is required.
 Only load favorites and repositories you trust.
+
+## Save and share favorites
+
+Capture attached packages at the end of an analysis. Export a copy to the working directory.
+
+```r
+library(AutoLibR)
+fav.save("生态学", exclude = "devtools")
+fav.export("生态学", "ecology.txt")
+```
+
+On another computer, import the list and review it before loading.
+
+```r
+library(AutoLibR)
+fav.import(file.choose())
+fav.list()[["生态学"]]
+options(AutoLibR.confirm = TRUE)
+fav.library("生态学")
+```
+
+`fav.save()` excludes base packages, AutoLibR and namespace-only dependencies. Files store names without version pins. Names allow up to 96 UTF-8 bytes. Digit-only names are numeric IDs. Use `fav.path()` to find the encoded filename. All three new functions refuse overwrites unless `overwrite = TRUE`. Import with `id = "copy"` to rename. Import alone never installs or attaches packages.
