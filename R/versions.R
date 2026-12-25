@@ -4,7 +4,8 @@ base_names <- function() rownames(utils::installed.packages(
 
 current_version <- function(p) {
   if (p %in% loadedNamespaces()) return(as.character(getNamespaceVersion(p)))
-  tryCatch(as.character(utils::packageVersion(p)), error = function(e) "")
+  if (!length(find.package(p, quiet = TRUE))) return("")
+  utils::packageDescription(p, fields = "Version")
 }
 
 capture_versions <- function(pkgs) {
@@ -54,8 +55,8 @@ edit_fav <- function(id, packages) {
 check_pin <- function(p, version, lib) {
   if (!nzchar(version)) return(invisible(NULL))
   path <- find.package(p, lib.loc = lib, quiet = TRUE)
-  if (!length(path) || as.character(utils::packageVersion(p, lib.loc = dirname(path[1L]))) != version)
+  if (!length(path) || utils::packageVersion(p, lib.loc = dirname(path[1L])) != package_version(version))
     stop("Requires ", p, " ", version, ". Run fav.restore() or fav.update().")
-  if (p %in% loadedNamespaces() && current_version(p) != version)
+  if (p %in% loadedNamespaces() && package_version(current_version(p)) != package_version(version))
     stop("Different version already loaded. Restart R before loading this favorite.")
 }

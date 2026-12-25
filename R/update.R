@@ -74,7 +74,7 @@ stage_fav <- function(id, test, restore, installer = stage_install) {
          call. = FALSE)
   })
   pinned <- direct[nzchar(m$versions[direct])]
-  if (restore && any(v[pinned] != m$versions[pinned]))
+  if (restore && length(pinned) && any(package_version(v[pinned]) != package_version(m$versions[pinned])))
     stop("Exact version unavailable. Favorite unchanged.")
   if (!identical(readLines(file, warn = FALSE), original))
     stop("Favorite changed during validation. Retry.")

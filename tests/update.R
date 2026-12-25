@@ -16,7 +16,7 @@ local({
   fav.restore(1)
   fav.set("test", "MASS")
   if (requireNamespace("MASS", quietly = TRUE)) {
-    stopifnot(fav.versions("test")[["MASS"]] == as.character(packageVersion("MASS")))
+    stopifnot(package_version(fav.versions("test")[["MASS"]]) == packageVersion("MASS"))
     out <- tempfile()
     fav.export("test", out)
     fav.import(out, "copied")
@@ -29,7 +29,7 @@ local({
       stopifnot(file.copy(find.package("MASS"), dir, recursive = TRUE))
     }
     AutoLibR:::stage_fav("test", NULL, TRUE, installer = copy_pkg)
-    stopifnot(fav.versions("test")[["MASS"]] == as.character(packageVersion("MASS")))
+    stopifnot(package_version(fav.versions("test")[["MASS"]]) == packageVersion("MASS"))
     writeLines("MASS@0.0.1", out)
     fav.import(out, "old")
     stopifnot(fails(AutoLibR:::stage_fav("old", NULL, TRUE, installer = copy_pkg)),
