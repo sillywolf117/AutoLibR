@@ -95,4 +95,20 @@ options(AutoLibR.confirm = TRUE)
 fav.library("生态学")
 ```
 
-`fav.save()` excludes base packages, AutoLibR and namespace-only dependencies. Files store names without version pins. Names allow up to 96 UTF-8 bytes. Digit-only names are numeric IDs. Use `fav.path()` to find the encoded filename. All three new functions refuse overwrites unless `overwrite = TRUE`. Import with `id = "copy"` to rename. Import alone never installs or attaches packages.
+`fav.save()` excludes base packages, AutoLibR and namespace-only dependencies. Files include available direct versions. Names allow up to 96 UTF-8 bytes. Digit-only names are numeric IDs. Use `fav.path()` to find the encoded filename. All three new functions refuse overwrites unless `overwrite = TRUE`. Import with `id = "copy"` to rename. Import alone never installs or attaches packages.
+
+## Versions and private libraries
+
+New favorites pin installed direct packages. Old lists and missing packages remain unpinned. Exports include pins. After importing, choose restore or update.
+
+```r
+install.packages(c("pak", "callr"))
+library(AutoLibR)
+fav.versions("analysis")
+fav.sysreqs("analysis")
+fav.restore("analysis")  # request saved versions
+# OR update with an optional project check
+fav.update("analysis", test = function() isTRUE(1 + 1 == 2))
+```
+
+Updates resolve current repository versions and can downgrade packages. Restore requires available sources. Both stage a private library and verify attachment in a fresh R process with sf projection and igraph graph checks when relevant. Supply a self-contained function returning TRUE for your analysis. Only success switches the manifest. Restart R before loading. Old libraries remain on disk. Transitive dependencies, R and OS versions are not pinned. System reports depend on platform. Install OS prerequisites separately.

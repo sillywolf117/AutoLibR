@@ -47,7 +47,7 @@ install_missing <- function(pkg, loc) {
 
 install_one <- function(pkg, loc, repos, use_pak, backend = pak::pkg_install) {
   if (use_pak) {
-    old <- options(repos = repos, pkg.use_bioconductor = FALSE)
+    old <- options(repos = repos, pkg.use_bioconductor = FALSE, pkg.sysreqs = FALSE)
     on.exit(options(old))
     backend(pkg, lib = if (length(loc)) loc[1L] else NULL,
             ask = FALSE, upgrade = FALSE)

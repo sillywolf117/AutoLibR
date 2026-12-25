@@ -18,8 +18,7 @@ the exported ID or the ID in a local favorite filename.}
 }
 \details{
 Save captures attached packages in reverse search order, excluding base
-priority packages and AutoLibR. Namespace-only dependencies and versions
-are not recorded. Export writes a header with an encoded ID followed by
+priority packages and AutoLibR. Direct versions are recorded when available. Namespace-only dependencies are omitted. Export writes a header with an encoded ID followed by
 one package name per line. For a plain list, supply an ID when importing.
 Import does not install or attach packages. Inspect names before loading
 with \code{\link{fav.library}}.

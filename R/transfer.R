@@ -20,19 +20,20 @@ fav_store <- function(id, packages, overwrite) {
 }
 
 fav.export <- function(id, file = basename(fav.path(id)), overwrite = FALSE) {
-  packages <- fav_read(id)
+  packages <- entries(fav.versions(id))
   fav_destination(file, overwrite)
   if (dir.exists(dirname(file)) &&
       identical(normalizePath(dirname(file)), normalizePath(fav_dir())))
     stop("Choose a destination outside the favorite store.")
-  fav_write(file, c(paste0("# AutoLibR 1 ", fav_key(id)), packages))
+  fav_write(file, c(paste0("# AutoLibR 2 ", fav_key(id)), packages))
 }
 
 fav.import <- function(file, id = NULL, overwrite = FALSE) {
   if (!is.character(file) || length(file) != 1L || is.na(file) ||
       !file.exists(file) || dir.exists(file)) stop("Supply a local file.")
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
-  prefix <- "# AutoLibR 1 "
+  prefix <- if (length(lines) && startsWith(lines[1L], "# AutoLibR 2 "))
+    "# AutoLibR 2 " else "# AutoLibR 1 "
   if (length(lines) && startsWith(lines[1L], prefix)) {
     saved <- fav_decode(substring(lines[1L], nchar(prefix) + 1L))
     if (is.null(id)) id <- saved
@@ -43,5 +44,7 @@ fav.import <- function(file, id = NULL, overwrite = FALSE) {
       stop("Supply id for a plain package list.")
     id <- fav_decode(sub("^fav-(.*)\\.txt$", "\\1", key))
   }
-  fav_store(id, fav_packages(lines), overwrite)
+  v <- parse_fav(lines)$versions
+  fav_destination(fav.path(id), overwrite)
+  fav_write(fav.path(id), entries(v))
 }
