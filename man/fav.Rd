@@ -40,7 +40,7 @@ Only use trusted favorites and repositories.
 \code{fav.path} returns a file path.
 \code{fav.set}, \code{fav.add}, and \code{fav.remove} invisibly return the
 saved path. \code{fav.delete} invisibly returns TRUE on success.
-\code{fav.library} invisibly returns the result of the last package load
+\code{fav.library} continues after individual failures, warns with a summary and returns FALSE invisibly if any fail. Otherwise it invisibly returns the last load result
 (or NULL for an empty favorite). With \code{logical.return = TRUE}, it
 returns TRUE on success (including empty favorites), and FALSE on failure
 reported by the library wrapper or a missing or unreadable favorite.

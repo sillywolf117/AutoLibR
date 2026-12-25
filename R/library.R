@@ -16,9 +16,12 @@ library <- function(package, ...) {
   absent <- function() !length(find.package(pkg, lib.loc = loc, quiet = TRUE))
   if (absent()) {
     message("\u7a7a")
-    if (!install_missing(pkg, loc) || absent()) {
+    reason <- tryCatch(install_missing(pkg, loc),
+                       error = function(e) conditionMessage(e))
+    if (!isTRUE(reason) || absent()) {
       if (isTRUE(eval(call[["logical.return"]], env))) return(invisible(FALSE))
-      stop("Package unavailable: ", pkg, ". Check name, repositories and permissions.")
+      if (isTRUE(reason)) reason <- "Not found in the target library after installation."
+      stop(errorCondition(paste0(pkg, ": ", reason), class = "autolibr_install"))
     }
   }
   eval(call, env)
@@ -26,6 +29,28 @@ library <- function(package, ...) {
 
 autolib <- function(packages) {
   if (!is.character(packages)) stop("Supply a character vector.")
-  for (p in unique(packages)) library(p, character.only = TRUE)
-  invisible(unique(packages))
+  batch_load(unique(packages), function(p) library(p, character.only = TRUE))
+}
+
+batch_load <- function(packages, load_one, favorite = FALSE, logical.return = FALSE) {
+  failed <- character()
+  loaded <- character()
+  last <- NULL
+  for (p in packages) {
+    result <- tryCatch(load_one(p), error = identity)
+    if (inherits(result, "error")) {
+      stage <- if (inherits(result, "autolibr_install")) "Not installed" else "Not loaded"
+      failed <- c(failed, paste0("[", stage, "] ", if (stage == "Not loaded")
+        paste0(p, ": ") else "", conditionMessage(result)))
+    } else {
+      loaded <- c(loaded, p)
+      last <- result
+    }
+  }
+  if (length(failed))
+    warning(paste(c(sprintf("AutoLibR: %d/%d failed", length(failed), length(packages)),
+                    failed), collapse = "\n"), call. = FALSE)
+  if (isTRUE(logical.return)) return(invisible(!length(failed)))
+  if (favorite) return(invisible(if (length(failed)) FALSE else last))
+  invisible(loaded)
 }

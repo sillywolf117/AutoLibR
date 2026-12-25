@@ -20,7 +20,19 @@ install.packages(file.choose(), repos = NULL, type = "source")
 AutoLibR::autolib(c("ggplot2", "ape"))
 ```
 
-批量加载按顺序执行，遇到错误时停止。已经完成的操作仍然有效。
+### 批量失败汇总与可选加速
+
+`autolib()` 和 `fav.library()` 遇到单包失败会继续处理，最后统一警告，列出未安装和未加载的包及原因。自动化脚本请检查返回值。前者隐式返回成功的包名，后者可用 `fav.library(01, logical.return = TRUE)` 判断是否全部成功。
+
+```r
+options(AutoLibR.pak = TRUE)  # 默认关闭，未安装 pak 时使用 install.packages
+requested <- c("ggplot2", "ape")
+loaded <- autolib(requested)
+setdiff(requested, loaded)    # 获取失败名单
+```
+
+开启后使用已安装的 pak 逐包处理缺包及其依赖，保留确认、软件源和重试设置。失败时保留安装器原始信息，并按可识别的原因提示排查网络、写权限、目录锁、磁盘空间、依赖、编译工具和 R 版本。只有配置的软件源与 Bioconductor 源码索引均成功查询且无匹配时，才提示检查拼写、大小写或 GitHub 来源。不会据此自动安装 GitHub 包。
+
 想让当前会话中的 library 自动安装缺包，可以运行以下代码。
 
 ```r

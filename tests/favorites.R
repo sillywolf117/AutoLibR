@@ -30,7 +30,7 @@ local({
             identical(readLines(path), c("stats", "tools")))
   fav.set(03, c("AutoLibRAbsentTest", "stats"))
   stopifnot(!fav.library(03, logical.return = TRUE),
-            bad(fav.library(03)),
+            identical(suppressWarnings(fav.library(03)), FALSE),
             !fav.library(99, logical.return = TRUE),
             bad(fav.library(99)))
   fav.remove(02, "utils")

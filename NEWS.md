@@ -1,3 +1,9 @@
+# AutoLibR 0.5.0
+
+- Continue autolib() and fav.library() after individual failures and report all failures in a final warning. Check return values in scripts that previously relied on errors.
+- Opt into installed pak with options(AutoLibR.pak = TRUE).
+- Distinguish incomplete repository checks, missing packages and installation errors.
+
 # AutoLibR 0.4.0
 
 - Use names, including Chinese names, alongside existing numbered favorites.
