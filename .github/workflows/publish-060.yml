@@ -1,0 +1,42 @@
+name: Publish AutoLibR v0.6.0
+on:
+  push:
+    branches: ['release/publish-v0.6.0']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'sillywolf117/AutoLibR'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish verified merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repo=sillywolf117/AutoLibR
+          sha=1f402044f070c9efd81bb148b685c52d59884925
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "$sha"
+          if gh api repos/$repo/git/ref/tags/v0.6.0 >/dev/null 2>&1; then exit 1; fi
+          gh release create v0.6.0 --repo "$repo" --target "$sha" --latest --title 'AutoLibR v0.6.0' --notes-file - <<'NOTES'
+          ## 收藏夹版本与隔离更新 / Versioned favorites
+          - `fav.versions()` 查看直接包版本，导出时保留版本信息。旧清单没有版本约束。
+          - `fav.update()` 在独立库中试装，使用新 R 进程加载并验证，全部通过才切换。支持自定义测试及 sf、igraph 基础运算检查。切换后建议重启 R。
+          - `fav.restore()` 尝试恢复指定版本。历史版本需仍可获取，传递依赖及系统库不锁定。`fav.sysreqs()` 可查询系统依赖。
+          
+          Update or restore packages in a separate library with pak and callr. Only successful checks switch the favorite. Direct versions are recorded when available. Transitive dependencies and system libraries are not pinned.
+          
+          ## 批量加载 / Batch loading
+          `autolib()` 和 `fav.library()` 遇到单包失败会继续，最后汇总警告。脚本请检查返回值。可用 `options(AutoLibR.pak = TRUE)` 启用已安装的 pak。
+          
+          Batch loads now continue after failures and report a final warning. Check return values in scripts. The pak backend is optional for regular installs.
+          
+          ## 安装 / Install
+          ```r
+          if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+          remotes::install_github("sillywolf117/AutoLibR@v0.6.0", upgrade = "never")
+          # For staged updates and restores / 隔离更新与恢复
+          install.packages(c("pak", "callr"))
+          ```
+          [Full changelog](https://github.com/sillywolf117/AutoLibR/compare/v0.4.0...v0.6.0)
+          NOTES
