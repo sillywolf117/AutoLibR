@@ -37,7 +37,18 @@ base::library(stats) # bypass automatic installation
 - AutoLibR.repos defaults to the session repositories. The CRAN placeholder uses cloud.r-project.org.
 - AutoLibR.bioc defaults to TRUE. When BiocManager is installed, missing names can also be searched in Bioconductor. Set FALSE to restrict requests to configured repositories.
 
-Batch loading stops on the first error. Earlier changes remain in the session.
+### Batch failures and optional pak
+
+`autolib()` and `fav.library()` continue after individual failures and issue a final warning listing each failed package and reason. Check the result in automated scripts. `autolib()` invisibly returns successful names. Use `fav.library(01, logical.return = TRUE)` to check whether all succeeded.
+
+```r
+options(AutoLibR.pak = TRUE)  # optional, off by default
+requested <- c("ggplot2", "ape")
+loaded <- autolib(requested)
+setdiff(requested, loaded)
+```
+
+An installed pak can handle each missing package and its dependencies. Otherwise R uses install.packages. Confirmation, repository settings and retries still apply. Diagnostics retain installer messages and suggest checks for failed downloads, permissions, locks, disk space, dependencies, build tools and R compatibility. Only a complete negative search of configured and Bioconductor source indexes suggests checking spelling or GitHub. GitHub packages are never installed automatically by this hint.
 
 ## Package favorites
 

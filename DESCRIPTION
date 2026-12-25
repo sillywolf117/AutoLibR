@@ -1,7 +1,7 @@
 Package: AutoLibR
 Type: Package
 Title: Install Missing Packages When Attaching Them
-Version: 0.4.0
+Version: 0.5.0
 Authors@R: person("SillyWolf117", email="170636300+sillywolf117@users.noreply.github.com", role=c("aut","cre"))
 Description: Wraps library calls and installs absent packages from the configured repositories before attaching them. Saves named and numbered package favorites in local configuration files.
 License: GPL-3
@@ -9,4 +9,4 @@ Encoding: UTF-8
 Depends: R (>= 4.0.0)
 Imports: utils, tools
 NeedsCompilation: no
-Suggests: BiocManager, MASS
+Suggests: BiocManager, MASS, pak

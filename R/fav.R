@@ -127,11 +127,6 @@ fav.library <- function(id, ..., logical.return = FALSE) {
     stop(e)
   })
   if (is.null(packages)) return(invisible(FALSE))
-  result <- if (isTRUE(logical.return)) TRUE else NULL
-  for (p in packages) {
-    result <- library(p, ..., character.only = TRUE,
-                      logical.return = logical.return)
-    if (isTRUE(logical.return) && !isTRUE(result)) return(invisible(FALSE))
-  }
-  invisible(result)
+  batch_load(packages, function(p) library(p, ..., character.only = TRUE),
+             favorite = TRUE, logical.return = logical.return)
 }
