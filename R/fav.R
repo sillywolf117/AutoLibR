@@ -63,13 +63,13 @@ fav_read <- function(id) {
   if (!file.exists(path))
     stop("Favorite ", fav_id(id), " does not exist. Use fav.set() to create it.",
          call. = FALSE)
-  fav_packages(readLines(path, warn = FALSE, encoding = "UTF-8"))
+  manifest(id)$packages
 }
 
 fav.set <- function(id, packages) {
   path <- fav.path(id)
   packages <- fav_packages(packages)
-  fav_write(path, packages)
+  fav_write(path, entries(capture_versions(packages)))
 }
 
 fav_write <- function(path, packages) {
@@ -100,11 +100,11 @@ fav.list <- function() {
 }
 
 fav.add <- function(id, packages) {
-  fav.set(id, c(fav_read(id), fav_packages(packages)))
+  edit_fav(id, unique(c(fav_read(id), fav_packages(packages))))
 }
 
 fav.remove <- function(id, packages) {
-  fav.set(id, setdiff(fav_read(id), fav_packages(packages)))
+  edit_fav(id, setdiff(fav_read(id), fav_packages(packages)))
 }
 
 fav.delete <- function(id) {
@@ -122,11 +122,22 @@ fav.library <- function(id, ..., logical.return = FALSE) {
                      c("package", "help", "character.only", "logical.return"))
   if (length(dots) && (is.null(names(dots)) || any(!names(dots) %in% allowed)))
     stop("Supply only named package-loading options to fav.library().", call. = FALSE)
-  packages <- tryCatch(fav_read(id), error = function(e) {
+  m <- tryCatch(manifest(id), error = function(e) {
     if (isTRUE(logical.return)) return(NULL)
     stop(e)
   })
-  if (is.null(packages)) return(invisible(FALSE))
-  batch_load(packages, function(p) library(p, ..., character.only = TRUE),
-             favorite = TRUE, logical.return = logical.return)
+  if (is.null(m)) return(invisible(FALSE))
+  args <- list(...)
+  if (!is.null(m$key)) {
+    dir <- private_dir(m$key)
+    if (!dir.exists(dir)) stop("Private library missing. Run fav.restore().")
+    old <- .libPaths()
+    on.exit(.libPaths(old))
+    .libPaths(c(dir, old))
+    args$lib.loc <- unique(c(dir, args$lib.loc, old))
+  }
+  batch_load(m$packages, function(p) {
+    check_pin(p, m$versions[[p]], args$lib.loc)
+    do.call(library, c(list(package = p, character.only = TRUE), args))
+  }, favorite = TRUE, logical.return = logical.return)
 }

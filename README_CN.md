@@ -93,4 +93,20 @@ options(AutoLibR.confirm = TRUE)
 fav.library("生态学")
 ```
 
-`fav.save()` 排除基础包、AutoLibR 自身和仅载入命名空间的依赖。文件保存包名，不锁定版本。名称最长 96 个 UTF-8 字节，纯数字按编号处理。`fav.path()` 可查看编码后的文件路径。上述三个新函数默认拒绝覆盖，可用 `overwrite = TRUE` 明确替换。导入时可用 `id = "新名称"` 另存，导入本身不会安装或加载包。
+`fav.save()` 排除基础包、AutoLibR 自身和仅载入命名空间的依赖。记录可用的直接包版本。名称最长 96 个 UTF-8 字节，纯数字按编号处理。`fav.path()` 可查看编码后的文件路径。上述三个新函数默认拒绝覆盖，可用 `overwrite = TRUE` 明确替换。导入时可用 `id = "新名称"` 另存，导入本身不会安装或加载包。
+
+## 版本与隔离更新
+
+新建或保存收藏夹时记录已安装的直接包版本。旧清单和未安装包没有版本约束。导出也带版本，导入后可运行下列命令。
+
+```r
+install.packages(c("pak", "callr"))
+library(AutoLibR)
+fav.versions("analysis")
+fav.sysreqs("analysis")
+fav.restore("analysis")  # request saved versions
+# OR update with an optional project check
+fav.update("analysis", test = function() isTRUE(1 + 1 == 2))
+```
+
+更新按当前软件源重新解析，可能降级。恢复要求版本可获取。两者均在独立库试装并用新 R 进程加载，sf 测试坐标转换，igraph 测试建图。可传入自包含、返回 TRUE 的实际分析测试。全部通过才切换，失败保留原清单。切换后请重启 R 再加载。旧库保留并占用磁盘。只锁定直接包，不锁定传递依赖、R 或操作系统。系统依赖报告取决于平台，系统软件需自行安装。

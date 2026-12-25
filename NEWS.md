@@ -1,3 +1,8 @@
+# AutoLibR 0.6.0
+
+- Pin available direct versions and preserve pins in exports.
+- Add staged updates, exact direct restores and system dependency reports.
+
 # AutoLibR 0.5.0
 
 - Continue autolib() and fav.library() after individual failures and report all failures in a final warning. Check return values in scripts that previously relied on errors.
